@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hangman Game</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f0f8ff;
+    text-align: center;
+    margin-top: 60px;
+  }
+  h1 {
+    color: #333;
+  }
+  #word {
+    font-size: 2em;
+    letter-spacing: 8px;
+    margin: 20px;
+  }
+  #message {
+    color: #555;
+    margin: 10px;
+  }
+  input {
+    padding: 10px;
+    width: 50px;
+    text-align: center;
+    font-size: 1.2em;
+  }
+  button {
+    padding: 10px 20px;
+    margin-left: 5px;
+    font-size: 1em;
+    cursor: pointer;
+  }
+  #guessed {
+    margin: 15px;
+    font-size: 1em;
+  }
+  #remaining {
+    color: crimson;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+  <h1>🎯 Hangman Game</h1>
+  <p id="word"></p>
+  <p id="message"></p>
+
+  <input type="text" id="letterInput" maxlength="1" placeholder="A-Z">
+  <button onclick="guessLetter()">Guess</button>
+
+  <p id="guessed">Guessed letters: <span id="letters"></span></p>
+  <p>Remaining attempts: <span id="remaining"></span></p>
+
+  <script>
+    const words = ["apple", "banana", "cherry", "orange", "grapes"];
+    let word = words[Math.floor(Math.random() * words.length)];
+    let guessedLetters = [];
+    let attempts = 6;
+
+    const wordDisplay = document.getElementById("word");
+    const message = document.getElementById("message");
+    const letters = document.getElementById("letters");
+    const remaining = document.getElementById("remaining");
+
+    function updateDisplay() {
+      let display = "";
+      for (let letter of word) {
+        display += guessedLetters.includes(letter) ? letter + " " : "_ ";
+      }
+      wordDisplay.textContent = display.trim();
+      letters.textContent = guessedLetters.join(", ");
+      remaining.textContent = attempts;
+
+      if (!display.includes("_")) {
+        message.textContent = "🎉 Congratulations! You guessed the word!";
+        document.getElementById("letterInput").disabled = true;
+      } else if (attempts <= 0) {
+        message.textContent = "💀 Game Over! The word was: " + word;
+        document.getElementById("letterInput").disabled = true;
+      }
+    }
+
+    function guessLetter() {
+      const input = document.getElementById("letterInput");
+      const guess = input.value.toLowerCase();
+      input.value = "";
+
+      if (!guess.match(/[a-z]/i)) {
+        message.textContent = "⚠️ Enter a valid letter (A-Z).";
+        return;
+      }
+      if (guessedLetters.includes(guess)) {
+        message.textContent = "⚠️ You already guessed that letter!";
+        return;
+      }
+
+      guessedLetters.push(guess);
+      if (word.includes(guess)) {
+        message.textContent = "✅ Good guess!";
+      } else {
+        attempts--;
+        message.textContent = "❌ Wrong guess!";
+      }
+      updateDisplay();
+    }
+
+    updateDisplay();
+  </script>
+</body>
+</html>
